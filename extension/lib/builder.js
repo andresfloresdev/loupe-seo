@@ -278,6 +278,8 @@ function readText(text, links, pageUrl, { allowLinks = true } = {}) {
     // Link text beats the rest of the line when the line only starts with it.
     const lname = link ? clip(link.text || link.alt || link.title || link.aria, 60) : '';
     if (lname && name && norm(name).startsWith(norm(lname)) && lname.length <= name.length) finalName = cleanName(lname) || finalName;
+    // "Agence Web Rive-Sud" as one link: the phrase is part of the agency's name.
+    if (ph.weak && lname && norm(lname).startsWith(norm(ph.text)) && norm(lname) !== norm(ph.text)) finalName = cleanName(lname) || finalName;
     if (!finalName || GENERIC_NAMES.test(finalName) || !/\p{L}/u.test(finalName)) continue;
     out.push({ name: finalName, url: offsite ? url : null, role: ph.role, snippet, weak: ph.weak });
   }

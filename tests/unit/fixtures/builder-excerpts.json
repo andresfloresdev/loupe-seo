@@ -521,6 +521,23 @@
    "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Agence web <a href=\"https://omega.example/\">Agence Omega</a></p></footer></body></html>",
    "url": "https://www.bistro-acme.example/"
   },
+  "agence-web-in-link": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Web Rive-Sud",
+      "stated",
+      null,
+      "Footer",
+      "https://agendafamilial.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>© 2026 Bistro Acme – Hébergement Web Montréal – <a href=\"https://agendafamilial.example/\">Agence Web Rive-Sud</a></p></footer></body></html>",
+   "note": "the phrase is the start of the link's text",
+   "url": "https://www.bistro-acme.example/"
+  },
   "made-in-framer": {
    "expect": {
     "credits": [
