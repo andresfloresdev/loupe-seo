@@ -508,7 +508,7 @@ export function parseThemeHeader(text) {
     const v = m ? clip(m[1].replace(/\*\/.*$/, ''), 80) : '';
     return v || null;
   };
-  return { name: field('Theme Name'), version: field('Version'), template: field('Template') };
+  return { name: field('Theme Name'), version: field('Version'), template: field('Template'), author: field('Author'), authorUri: field('Author URI') };
 }
 
 // Which catalog plugin a REST namespace belongs to.
@@ -804,6 +804,8 @@ function wordpressDetails({ urls, inline, body, probes, evidence, add }) {
       slug,
       name: header?.name ?? slug,
       headerName: header?.name ?? null,
+      author: header?.author ?? null,
+      authorUri: header?.authorUri ?? null,
       version: header?.version ?? null,
       parent: header?.template ?? (slug === bodyChild && bodyParent && bodyParent !== slug ? bodyParent : null),
       child: slug === bodyChild || !!header?.template,
@@ -816,6 +818,10 @@ function wordpressDetails({ urls, inline, body, probes, evidence, add }) {
   const order = (t) => (t.child ? 0 : themes.some((c) => c.parent === t.slug) || t.slug === bodyParent ? 1 : 2);
   themes.sort((a, b) => order(a) - order(b));
   for (const t of themes) if (!t.child && themes.some((c) => c.parent === t.slug)) t.parentOf = themes.find((c) => c.parent === t.slug).slug;
+  // The theme the page runs: the child, else the one the body class names,
+  // else the only one (lib/builder.js reads its Author).
+  const active = themes.find((t) => t.child) ?? themes.find((t) => t.slug === bodyParent) ?? (themes.length === 1 ? themes[0] : null);
+  for (const t of themes) t.active = t === active;
 
   // Likely: a theme asset with no version of its own gets WordPress's.
   const coreKnown = (evidence.get('wordpress') ?? []).some((e) => e.version);
@@ -1057,7 +1063,7 @@ const BEHIND = new Set(['update', 'unsupported', 'behind']);
 export function copyList(result) {
   const line = (name, version, suffix = '') => `${name}${version ? ` ${version}` : ''}${suffix}`;
   const rows = result?.tech ?? [];
-  const lines = [];
+  const lines = (result?.builder?.credits ?? []).map((c) => `Built by: ${c.name} (${c.source})`);
   for (const g of GROUPS) {
     if (g.id === 'wordpress') {
       for (const t of result?.wordpress?.themes ?? []) lines.push(line(t.name, t.version, ' (theme)'));

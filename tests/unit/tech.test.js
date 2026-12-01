@@ -250,7 +250,7 @@ test('WordPress theme and plugins: names, parent and child, unknown plugins by f
   assert.equal(rowOf(r, 'yoast').version, null, 'Yoast from its namespace: version hidden');
   assert.ok(r.tech.some((x) => x.id === 'woocommerce'), 'wc/v3: WooCommerce, a Platform row');
   assert.deepEqual(r.wordpress.otherNamespaces, ['custom/v1']);
-  assert.deepEqual(parseThemeHeader(' * Theme Name: Kinsta\n * Author: Kinsta\n */'), { name: 'Kinsta', version: null, template: null });
+  assert.deepEqual(parseThemeHeader(' * Theme Name: Kinsta\n * Author: Kinsta\n */'), { name: 'Kinsta', version: null, template: null, author: 'Kinsta', authorUri: null });
 });
 
 test('the namespace map', () => {

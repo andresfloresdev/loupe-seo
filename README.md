@@ -20,7 +20,7 @@ Manifest V3, no dependencies, no tracking. Everything runs in the browser.
 | Schema | JSON-LD (incl. `@graph`) and microdata as collapsible trees, invalid JSON flagged, Rich Results Test and Schema.org Validator links. Hreflang: every alternate (HTML and `Link` header) fetched for its status code, redirect, and whether it links back; missing x-default, self-reference, invalid codes, duplicates |
 | Social | Facebook/LinkedIn and X card previews, og:image size check, missing tags, raw Open Graph and Twitter tags |
 | Trackers | Analytics tags, ad pixels and consent banners the page runs (GTM, GA4 and the Google tag, Universal Analytics, Google Ads, Clarity, Hotjar, HubSpot, Matomo, Plausible, Fathom, Cloudflare Web Analytics, Segment, Meta Pixel, TikTok, LinkedIn, Pinterest, Snap, X, Microsoft UET, Reddit; Cookiebot, OneTrust, Axeptio, Didomi, CookieYes, Termly, Iubenda, Osano, Complianz, Usercentrics), each with its ID and a copy button, a status from its strongest evidence (Sending, Loaded but not sending, In the page but not loaded, In GTM only) and the evidence itself. Read from the page's code, the requests it made, the trackers' live state and the GTM containers the page loads; a Meta Pixel set only inside GTM shows too. Copy list as plain text |
-| Tech | What the site runs and which version, when it gives it away: the platform (WordPress, WooCommerce, Shopify with its theme, Drupal, Joomla, Wix, Squarespace, Webflow, Framer, Ghost, HubSpot CMS), frameworks and libraries (Next.js, Nuxt, Astro, SvelteKit and Svelte, Gatsby, Remix or React Router, Angular, Vue, React, Preact, Alpine.js, htmx, jQuery, GSAP), the host and CDN, the server and language. On WordPress: the core version, the theme (and its parent), every plugin found (by name for 20-odd common ones, by folder otherwise) with its version or "version hidden", and the REST namespaces. Each version is Confirmed (the site states it) or Likely (inferred), with its evidence, and an update status: WordPress core against the branches WordPress still patches (Latest, Older branch patched, Update available, Unsupported), plugins and themes against wordpress.org, frameworks against npm. Overview gets a Built with row. Copy list as plain text |
+| Tech | What the site runs and which version, when it gives it away: the platform (WordPress, WooCommerce, Shopify with its theme, Drupal, Joomla, Wix, Squarespace, Webflow, Framer, Ghost, HubSpot CMS), frameworks and libraries (Next.js, Nuxt, Astro, SvelteKit and Svelte, Gatsby, Remix or React Router, Angular, Vue, React, Preact, Alpine.js, htmx, jQuery, GSAP), the host and CDN, the server and language. On WordPress: the core version, the theme (and its parent), every plugin found (by name for 20-odd common ones, by folder otherwise) with its version or "version hidden", and the REST namespaces. Each version is Confirmed (the site states it) or Likely (inferred), with its evidence, and an update status: WordPress core against the branches WordPress still patches (Latest, Older branch patched, Update available, Unsupported), plugins and themes against wordpress.org, frameworks against npm. Overview gets a Built with row. At the top, Built by: who made the site when it says so (a footer credit in French or English, humans.txt, an HTML comment, a WordPress child or custom theme's Author, a meta author), each as Stated or Likely with its source and a link to the builder, a note for platform credits and theme vendors, and a web search link for the portfolio pages when the page says nothing; Overview gets a Built by row when there is one. Copy list as plain text |
 | Tools | User-agent switcher (Googlebot smartphone/desktop, Bingbot, GPTBot, ClaudeBot, PerplexityBot, mobile and desktop browsers, custom), People Also Ask extraction from Google results (with "load more"), site: and duplicate-content searches |
 | Settings | Highlight nofollow links on every page, Google domain for searches |
 
@@ -40,6 +40,19 @@ page's own links, cookies omitted, five at most, 1 MB each; never `readme.txt`,
 from api.wordpress.org and registry.npmjs.org with only a slug or package name,
 cached 12 hours, ten plugin lookups at most per page. The fingerprints are
 Loupe's own (MIT), written from scratch.
+
+Built by limits: a credit is a phrase plus a name or a link ("Site web par",
+"Website by", "Développé par", "Réalisé par"…) in the footer, a
+`humans.txt` TEAM or THANKS line, an HTML comment, a WordPress theme's Author or
+a meta author tag; the site's own name never counts. What never counts: the
+clients and partners in a logo strip, marquee or carousel; `Powered by` and
+`Propulsé par` platform credits (WordPress, Shopify, Wix…, shown as a note);
+social, map, booking and review links; third-party scripts and consent banners;
+a commercial theme's vendor (shown as a note). A meta or theme credit is Likely,
+since a CMS often fills the author with the editor's name. Every site gets one
+extra request, `/humans.txt` on its own origin, without cookies, redirects not
+followed, 64 KB at most (a 404 page answered with a 200 is ignored). The web
+search link only opens a Google search in a new tab: Loupe sends nothing.
 
 **Right-click menu** (Loupe SEO): open the page, domain or a link in Ahrefs,
 Semrush, Moz, Majestic, Similarweb, Wayback Machine, PageSpeed Insights, Rich

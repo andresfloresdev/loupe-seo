@@ -177,6 +177,47 @@ function techRow(ctx) {
   return el;
 }
 
+// "Built by": the first credit found (lib/builder.js), only when there is one.
+// Hidden until the page results or the humans.txt read give a credit; opens the
+// Tech tab on click, like the Built with row.
+function builderRow(ctx) {
+  const main = h('div', { class: 'row-main' });
+  const open = () => ctx.show('tech');
+  const el = h(
+    'div',
+    {
+      class: 'row clickable bb-overview',
+      role: 'button',
+      tabindex: '0',
+      title: 'Open the Tech tab',
+      hidden: true,
+      onClick: open,
+      onKeydown: (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        open();
+      },
+    },
+    h('div', { class: 'row-label' }, 'Built by'),
+    main,
+    h('span', { class: 'row-go' }, icon('chevron', 13)),
+  );
+  let shown = false;
+  const paint = () => {
+    const c = ctx.tech && !ctx.tech.error ? ctx.tech.builder?.credits?.[0] : null;
+    el.hidden = !c;
+    if (!c) return;
+    clear(main);
+    append(main, h('div', { class: 'row-value bb-value' }, c.name, c.kind === 'likely' ? chip('Likely', 'outline', { title: 'Inferred, not stated by the site' }) : null));
+    if (!shown) main.classList.add('fade-in');
+    shown = true;
+  };
+  ctx.techPageReady.then(paint);
+  ctx.techProbesReady.then(paint);
+  ctx.techReady.then(paint);
+  return el;
+}
+
 function verdictBanner(ctx) {
   const mark = h('div', { class: 'verdict-mark' }, spinner());
   const title = h('div', { class: 'verdict-title' }, 'Checking indexability…');
@@ -295,6 +336,7 @@ export function render(ctx, el) {
     row('Language', head.lang ? value(head.lang, 'mono') : [value('Missing', 'missing'), meta(chip('Add a lang attribute on <html>', 'warn'))], head.lang),
     row('Word count', value(fmt(page.wordCount))),
     techRow(ctx),
+    builderRow(ctx),
     trackersRow(ctx),
     head.keywords ? row('Keywords', value(head.keywords), head.keywords) : null,
     head.author ? row('Author', value(head.author), head.author) : null,

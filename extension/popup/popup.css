@@ -1407,7 +1407,8 @@ pre.raw {
 }
 
 .tr-overview .chips,
-.te-overview .chips {
+.te-overview .chips,
+.bb-overview .chips {
   padding-top: 1px;
 }
 
@@ -1619,6 +1620,43 @@ pre.raw {
 
 .te-ns ul {
   font-size: 11px;
+}
+
+/* Tech tab: Built by (who made the site), above the groups. */
+
+.row[hidden] {
+  display: none;
+}
+
+.bb-overview .bb-value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bb-none {
+  padding-block: 10px;
+}
+
+.bb-note {
+  padding-block: 6px;
+}
+
+.bb-note .te-sub {
+  margin-top: 0;
+}
+
+.bb-search {
+  margin: 10px 2px 16px;
+}
+
+.bb-search .link {
+  color: var(--text);
+}
+
+.bb-search .link:hover {
+  color: var(--accent);
 }
 
 /* States ------------------------------------------------------------------ */

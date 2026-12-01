@@ -596,6 +596,195 @@ export function collectTechSignals() {
   return out;
 }
 
+// Who built the site, for the Tech tab (lib/builder.js reads this). The credit
+// zones (footer, [role=contentinfo], elements whose class or id says footer,
+// copyright, credit or colophon, else the last 20 % of the body's text): their
+// text (whitespace collapsed, images by their alt, logo strips and carousels
+// left out, 2,000 characters at most) and links (href, text, title, aria-label,
+// img alt, the block's text, and a flag when the link sits in a logo strip).
+// Plus the author-like meta and link tags, og:site_name and the Lovable tells.
+// Plain strings only. Self-contained (it runs inside the page) and limited to
+// the DOM calls tests/unit/helpers/fake-dom.js has, so Node runs it as is.
+// The word lists repeat lib/builder.js's: a unit test keeps them equal.
+export function collectBuilderSignals(doc = document, loc = location) {
+  const out = { siteName: null, title: '', zones: [], metas: [], rels: [], lovable: { badge: false, gptEngineer: false, assets: [], ogImage: null } };
+  const read = (fn) => {
+    try {
+      fn();
+    } catch {}
+  };
+  const ZONE = /footer|copyright|credit|colophon/i;
+  const STRIP = /marquee|logo|client|partner|carousel|swiper|slider|ticker/i;
+  const META = ['author', 'designer', 'web_author', 'creator', 'publisher'];
+  const RELS = ['author', 'designer', 'made'];
+  const SKIP = /^(?:script|style|noscript|template|svg|head|iframe|select|textarea)$/;
+  const BLOCK = /^(?:address|article|aside|blockquote|br|dd|div|dl|dt|figcaption|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|section|table|tbody|td|th|tr|ul)$/;
+  const tag = (el) => String(el.tagName || '').toLowerCase();
+  const attr = (el, name, max = 300) => String(el.getAttribute(name) ?? '').slice(0, max);
+  const marks = (el) => `${attr(el, 'class', 500)} ${attr(el, 'id', 200)}`;
+  const resolve = (href) => {
+    try {
+      return new URL(href, loc.href).href.slice(0, 2000);
+    } catch {
+      return String(href).slice(0, 2000);
+    }
+  };
+  const hasImg = (el) => tag(el) === 'img' || tag(el) === 'picture' || el.getElementsByTagName('img').length > 0;
+  // An item that is only a picture: an img, or a link or list item around one.
+  const imageOnly = (el) => {
+    if (tag(el) === 'img' || tag(el) === 'picture') return true;
+    if (el.nodeType !== 1 || !hasImg(el)) return false;
+    return !String(el.textContent || '').trim();
+  };
+  // Four or more sibling pictures: a logo wall.
+  const logoBlock = (el) => {
+    const kids = Array.from(el.childNodes).filter((c) => c.nodeType === 1);
+    return kids.length >= 4 && kids.filter(imageOnly).length >= 4;
+  };
+
+  // Text with whitespace collapsed, block edges as line breaks, images by their
+  // alt. Forward from `root`, or backward from the end for the page's tail.
+  const textOf = (root, cap, { reverse = false, links = null, stop = cap * 2 } = {}) => {
+    const parts = [];
+    let len = 0;
+    let nodes = 0;
+    const push = (s) => {
+      parts.push(s);
+      len += s.length;
+    };
+    const walk = (n, depth) => {
+      if (len >= stop || ++nodes > 6000 || depth > 80) return;
+      if (n.nodeType === 3) return push(String(n.nodeValue ?? ''));
+      if (n.nodeType !== 1) return;
+      const t = tag(n);
+      if (SKIP.test(t)) return;
+      if (n !== root && (STRIP.test(marks(n)) || logoBlock(n))) return;
+      if (t === 'img') {
+        const alt = attr(n, 'alt', 120).trim();
+        if (alt) push(` ${alt} `);
+        return;
+      }
+      if (t === 'a' && links && links.length < 60) links.push(n);
+      const block = BLOCK.test(t);
+      if (block) push('\n');
+      const kids = Array.from(n.childNodes);
+      if (reverse) kids.reverse();
+      for (const c of kids) walk(c, depth + 1);
+      if (block) push('\n');
+    };
+    walk(root, 0);
+    if (reverse) parts.reverse();
+    const text = parts.join('').replace(/[ \t\r\f\u00a0]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim();
+    return reverse ? text.slice(-cap) : text.slice(0, cap);
+  };
+
+  const blockTexts = new Map();
+  const nearestBlock = (a) => {
+    let n = a.parentNode;
+    for (let i = 0; n && i < 12 && !BLOCK.test(tag(n)) && tag(n) !== 'body'; i++) n = n.parentNode;
+    return n;
+  };
+  // The zone being read: its own class ("footer-logo") never makes its links a logo strip.
+  let zoneRoot = null;
+  const inStrip = (a) => {
+    let n = a;
+    for (let depth = 0; n && depth < 12 && tag(n) !== 'body' && n !== zoneRoot; depth++) {
+      const p = n.parentNode;
+      if (n !== a && n.nodeType === 1 && STRIP.test(marks(n))) return true;
+      if (depth < 3 && p && p.nodeType === 1 && imageOnly(n) && logoBlock(p)) return true;
+      n = p;
+    }
+    return false;
+  };
+  const linkInfo = (a) => {
+    const text = textOf(a, 120);
+    const img = a.getElementsByTagName('img')[0];
+    let block = '';
+    read(() => {
+      const b = nearestBlock(a);
+      if (!b) return;
+      if (!blockTexts.has(b)) blockTexts.set(b, textOf(b, 2000));
+      const whole = blockTexts.get(b);
+      const at = text ? whole.indexOf(text) : -1;
+      block = whole.length > 200 ? whole.slice(Math.max(0, at - 140), Math.max(0, at - 140) + 200) : whole;
+    });
+    return {
+      href: resolve(attr(a, 'href', 2000)),
+      text,
+      title: attr(a, 'title', 120),
+      aria: attr(a, 'aria-label', 120),
+      alt: img ? attr(img, 'alt', 120) : '',
+      block: block.slice(0, 200),
+      strip: inStrip(a),
+    };
+  };
+
+  const everything = Array.from(doc.getElementsByTagName('*')).slice(0, 30000);
+  read(() => {
+    const picked = new Set();
+    let footer = false;
+    for (const el of everything) {
+      if (out.zones.length >= 10) break;
+      const t = tag(el);
+      if (t === 'html' || t === 'body' || SKIP.test(t) || el.nodeType !== 1) continue;
+      const isFooter = t === 'footer' || attr(el, 'role', 40).toLowerCase() === 'contentinfo';
+      if (!isFooter && !ZONE.test(marks(el))) continue;
+      let inside = false;
+      for (let p = el.parentNode; p; p = p.parentNode) if (picked.has(p)) inside = true;
+      if (inside) continue;
+      picked.add(el);
+      if (isFooter) footer = true;
+      zoneRoot = el;
+      // A long footer keeps its start and its end: the credit is usually last.
+      let text = textOf(el, 2000);
+      if (text.length >= 2000) text = `${textOf(el, 700)}\n${textOf(el, 1299, { reverse: true })}`;
+      const anchors = Array.from(el.getElementsByTagName('a'));
+      out.zones.push({ kind: isFooter ? 'footer' : 'class', text, links: [...anchors.slice(0, 30), ...anchors.slice(30).slice(-30)].map(linkInfo) });
+    }
+    zoneRoot = null;
+    if (!footer && doc.body) {
+      const total = String(doc.body.textContent || '').length;
+      const links = [];
+      const text = textOf(doc.body, 2000, { reverse: true, links, stop: Math.min(2000, Math.ceil(total * 0.2)) });
+      if (text) out.zones.push({ kind: 'tail', text, links: links.reverse().map(linkInfo) });
+    }
+  });
+  read(() => {
+    for (const m of Array.from(doc.getElementsByTagName('meta')).slice(0, 200)) {
+      const name = attr(m, 'name', 40).toLowerCase();
+      const prop = attr(m, 'property', 40).toLowerCase();
+      const content = attr(m, 'content', 300).trim();
+      if (!content) continue;
+      if (META.includes(name) && out.metas.length < 20) out.metas.push({ name, content });
+      else if (prop === 'og:site_name' && !out.siteName) out.siteName = content.slice(0, 120);
+      else if (prop === 'og:image' && !out.lovable.ogImage) out.lovable.ogImage = resolve(content);
+    }
+  });
+  read(() => {
+    for (const l of Array.from(doc.getElementsByTagName('link')).slice(0, 500)) {
+      const rel = attr(l, 'rel', 80).toLowerCase().split(/\s+/);
+      const href = attr(l, 'href', 2000);
+      const hit = RELS.find((r) => rel.includes(r));
+      if (hit && href && out.rels.length < 10) out.rels.push({ rel: hit, href: resolve(href), title: attr(l, 'title', 120) });
+    }
+  });
+  read(() => {
+    const t = doc.getElementsByTagName('title')[0];
+    if (t) out.title = textOf(t, 200);
+  });
+  read(() => {
+    for (const el of everything) if (/lovable-badge/i.test(marks(el))) out.lovable.badge = true;
+    for (const tg of ['script', 'link', 'img']) {
+      for (const el of Array.from(doc.getElementsByTagName(tg)).slice(0, 600)) {
+        const url = attr(el, tg === 'link' ? 'href' : 'src', 600);
+        if (tg === 'script' && /gpt-?engineer/i.test(url)) out.lovable.gptEngineer = true;
+        if (url.includes('/__l5e/') && out.lovable.assets.length < 3) out.lovable.assets.push(resolve(url));
+      }
+    }
+  });
+  return out;
+}
+
 // Tech's live state, read in the page's own world (executeScript world MAIN),
 // like readTrackerState: property reads only, never a call to a page function,
 // every read in its own try/catch, and only plain strings come back. `values`

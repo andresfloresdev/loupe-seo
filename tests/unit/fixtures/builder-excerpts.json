@@ -1,0 +1,782 @@
+{
+ "_source": "Hand-written excerpts, the shapes of real footers, head tags, comments, humans.txt files and WordPress theme headers (LOUPE-11). The business is Bistro Acme, www.bistro-acme.example; every agency is made up. expect: [name, kind, role, source, url] per credit, in order.",
+ "cases": {
+  "fr-footer-link": {
+   "expect": {
+    "credits": [
+     [
+      "Agence X",
+      "stated",
+      null,
+      "Footer",
+      "https://agence-x.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>© 2026 Bistro Acme. Tous droits réservés.</p><p>Site web par <a href=\"https://agence-x.example/\">Agence X</a></p></footer></body></html>",
+   "details": [
+    "Footer: Site web par Agence X"
+   ],
+   "note": "a French footer credit with a link",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "en-footer-text": {
+   "expect": {
+    "credits": [
+     [
+      "Studio Nord",
+      "stated",
+      null,
+      "Footer",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><div>Website by Studio Nord &copy; 2026</div></footer></body></html>",
+   "lang": "en",
+   "note": "an English credit, plain text, no link",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "design-and-development": {
+   "expect": {
+    "credits": [
+     [
+      "Agence X",
+      "stated",
+      "Design",
+      "Footer",
+      "https://x.example/"
+     ],
+     [
+      "Studio Y",
+      "stated",
+      "Development",
+      "Footer",
+      "https://y.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Design: <a href=\"https://x.example/\">Agence X</a> / Development: <a href=\"https://y.example/\">Studio Y</a></p></footer></body></html>",
+   "details": [
+    "Design · Footer: Design: Agence X",
+    "Development · Footer: Development: Studio Y"
+   ],
+   "note": "two credits with their roles",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "platform-wordpress-fr": {
+   "expect": {
+    "credits": [],
+    "notes": [
+     "Platform credit: WordPress"
+    ]
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Fièrement propulsé par <a href=\"https://fr.wordpress.org/\">WordPress</a></p></footer></body></html>",
+   "note": "a platform credit is a note",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "platform-shopify-en": {
+   "expect": {
+    "credits": [],
+    "notes": [
+     "Platform credit: Shopify"
+    ]
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Powered by <a href=\"https://www.shopify.com/\">Shopify</a></p></footer></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "client-marquee": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Ils nous font confiance</p><ul class=\"partners-marquee\"><li><a href=\"https://client1.example/\"><img src=\"/l1.png\" alt=\"Agence web Client1\"></a></li><li><a href=\"https://client2.example/\"><img src=\"/l2.png\" alt=\"Agence web Client2\"></a></li><li><a href=\"https://client3.example/\"><img src=\"/l3.png\" alt=\"Agence web Client3\"></a></li><li><a href=\"https://client4.example/\"><img src=\"/l4.png\" alt=\"Agence web Client4\"></a></li><li><a href=\"https://client5.example/\"><img src=\"/l5.png\" alt=\"Agence web Client5\"></a></li><li><a href=\"https://client6.example/\"><img src=\"/l6.png\" alt=\"Agence web Client6\"></a></li><li><a href=\"https://client7.example/\"><img src=\"/l7.png\" alt=\"Agence web Client7\"></a></li><li><a href=\"https://client8.example/\"><img src=\"/l8.png\" alt=\"Agence web Client8\"></a></li><li><a href=\"https://client9.example/\"><img src=\"/l9.png\" alt=\"Agence web Client9\"></a></li><li><a href=\"https://client10.example/\"><img src=\"/l10.png\" alt=\"Agence web Client10\"></a></li></ul><p>© 2026 Bistro Acme</p></footer></body></html>",
+   "note": "ten agency-looking links in a client marquee",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "logo-wall-no-class": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><div class=\"brands\"><a href=\"https://brand1.example/\"><img src=\"/b1.png\" alt=\"Agence web Brand1\"></a><a href=\"https://brand2.example/\"><img src=\"/b2.png\" alt=\"Agence web Brand2\"></a><a href=\"https://brand3.example/\"><img src=\"/b3.png\" alt=\"Agence web Brand3\"></a><a href=\"https://brand4.example/\"><img src=\"/b4.png\" alt=\"Agence web Brand4\"></a><a href=\"https://brand5.example/\"><img src=\"/b5.png\" alt=\"Agence web Brand5\"></a></div></footer></body></html>",
+   "note": "five logo images side by side, no class to say so",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "social-only": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Suivez-nous</p><a href=\"https://www.facebook.com/bistroacme\">Facebook</a> <a href=\"https://www.instagram.com/bistroacme\">Instagram</a> <a href=\"https://www.linkedin.com/company/bistroacme\">LinkedIn</a> <a href=\"https://x.com/bistroacme\">X</a></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "social-credit": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Réalisé par <a href=\"https://www.facebook.com/agencex\">Agence X</a></p></footer></body></html>",
+   "note": "a credit that points at a social page is not a builder",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "meta-author-self": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"><meta name=\"author\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "meta-author-other": {
+   "expect": {
+    "credits": [
+     [
+      "Marie Tremblay Design",
+      "likely",
+      null,
+      "Meta tag",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"><meta name=\"author\" content=\"Marie Tremblay Design\"></head><body><footer>© 2026</footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "meta-author-admin": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"><meta name=\"author\" content=\"admin\"><meta name=\"publisher\" content=\"webmaster\"></head><body><footer>© 2026</footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "link-rel-author": {
+   "expect": {
+    "credits": [
+     [
+      "Elk Studio",
+      "likely",
+      null,
+      "Link tag",
+      "https://elk.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"><link rel=\"author\" title=\"Elk Studio\" href=\"https://elk.example/\"><link rel=\"author\" href=\"/equipe/\"></head><body><footer>© 2026</footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "comment-credit": {
+   "expect": {
+    "credits": [
+     [
+      "Studio Beta",
+      "stated",
+      null,
+      "HTML comment",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><!-- Site réalisé par Studio Beta --><footer>© 2026</footer><!-- This site is optimized with the Yoast SEO plugin v27.2 --></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "humans-team": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Gamma",
+      "stated",
+      "Development",
+      "humans.txt",
+      "https://gamma.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "humans": {
+    "url": "https://www.bistro-acme.example/humans.txt",
+    "status": 200,
+    "type": "text/plain; charset=utf-8",
+    "text": "/* TEAM */\n  Developer: Agence Gamma\n  Site: https://gamma.example\n  Twitter: @gamma\n\n/* THANKS */\n  Photos: Studio Photo\n\n/* SITE */\n  Standards: HTML5, CSS3\n  Developer: Not Counted Here\n"
+   },
+   "note": "TEAM block; SITE block lines never count",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "humans-html-404": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "humans": {
+    "url": "https://www.bistro-acme.example/humans.txt",
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "text": "<!doctype html><html><body><h1>Page introuvable</h1><pre>/* TEAM */\n Developer: Fake Agency</pre></body></html>"
+   },
+   "note": "a 404 page answered with 200",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "humans-html-no-type": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "humans": {
+    "url": "https://www.bistro-acme.example/humans.txt",
+    "status": 200,
+    "type": "",
+    "text": "<html><head><title>Oops</title></head><body>/* TEAM */ Developer: Fake</body></html>"
+   },
+   "url": "https://www.bistro-acme.example/"
+  },
+  "humans-no-section": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "humans": {
+    "url": "https://www.bistro-acme.example/humans.txt",
+    "status": 200,
+    "type": "text/plain; charset=utf-8",
+    "text": "Developer: Nobody Listed\nDesigner: Nobody Either\n"
+   },
+   "url": "https://www.bistro-acme.example/"
+  },
+  "theme-child-author": {
+   "expect": {
+    "credits": [
+     [
+      "Atelier Delta",
+      "likely",
+      null,
+      "Child theme style.css: Author",
+      "https://delta.example/"
+     ]
+    ],
+    "notes": [
+     "Theme by Brainstorm Force"
+    ]
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "themes": [
+    {
+     "slug": "bistro-child",
+     "author": "Atelier Delta",
+     "authorUri": "https://delta.example/",
+     "child": true,
+     "active": true,
+     "parent": "astra"
+    },
+    {
+     "slug": "astra",
+     "author": "Brainstorm Force",
+     "authorUri": "https://wpastra.com/",
+     "child": false,
+     "active": false
+    }
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "theme-custom-author": {
+   "expect": {
+    "credits": [
+     [
+      "Atelier Delta",
+      "likely",
+      null,
+      "Theme style.css: Author",
+      "https://delta.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "themes": [
+    {
+     "slug": "bistro",
+     "author": "Atelier Delta",
+     "authorUri": "https://delta.example/",
+     "child": false,
+     "active": true
+    }
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "theme-self-author": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "themes": [
+    {
+     "slug": "bistro",
+     "author": "Bistro Acme",
+     "authorUri": "https://www.bistro-acme.example/",
+     "child": false,
+     "active": true
+    }
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "theme-divi-vendor": {
+   "expect": {
+    "credits": [],
+    "notes": [
+     "Theme by Elegant Themes"
+    ]
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "themes": [
+    {
+     "slug": "Divi",
+     "author": "Elegant Themes",
+     "authorUri": "https://www.elegantthemes.com",
+     "child": false,
+     "active": true
+    }
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "theme-themeforest": {
+   "expect": {
+    "credits": [],
+    "notes": [
+     "Theme by Someauthor"
+    ]
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer>© 2026</footer></body></html>",
+   "themes": [
+    {
+     "slug": "shop",
+     "author": "Someauthor",
+     "authorUri": "https://themeforest.net/user/someauthor",
+     "child": false,
+     "active": true
+    }
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "lovable": {
+   "expect": {
+    "credits": [
+     [
+      "Lovable",
+      "likely",
+      null,
+      "AI site builder",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"><meta property=\"og:image\" content=\"https://bistro.lovable.app/og.png\"><script src=\"https://cdn.gpteng.co/gptengineer.js\" type=\"module\"></script><meta name=\"author\" content=\"Lovable\"></head><body><footer>© 2026</footer><div class=\"lovable-badge\">Edit with Lovable</div><script src=\"/__l5e/assets/app.js\"></script></body></html>",
+   "details": [
+    "AI site builder: made by the owner or a freelancer, likely"
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "lovable-after-real": {
+   "expect": {
+    "credits": [
+     [
+      "Studio Kappa",
+      "stated",
+      null,
+      "Footer",
+      "https://kappa.example/"
+     ],
+     [
+      "Lovable",
+      "likely",
+      null,
+      "AI site builder",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Built by <a href=\"https://kappa.example/\">Studio Kappa</a></p></footer><div class=\"lovable-badge\"></div></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "footer-and-humans": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Gamma",
+      "stated",
+      "Development",
+      "Footer",
+      "https://gamma.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Site by <a href=\"https://gamma.example/\">Agence Gamma</a></p></footer></body></html>",
+   "humans": {
+    "url": "https://www.bistro-acme.example/humans.txt",
+    "status": 200,
+    "type": "text/plain; charset=utf-8",
+    "text": "/* TEAM */\n  Developer: Agence Gamma\n  Site: https://gamma.example\n  Twitter: @gamma\n\n/* THANKS */\n  Photos: Studio Photo\n\n/* SITE */\n  Standards: HTML5, CSS3\n  Developer: Not Counted Here\n"
+   },
+   "evidence": 3,
+   "note": "the same agency in the footer and humans.txt: one row, two sources",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "javascript-link": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Z",
+      "stated",
+      null,
+      "Footer",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Site by <a href=\"javascript:void(0)\">Agence Z</a></p></footer></body></html>",
+   "lang": "en",
+   "note": "name kept, link dropped",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "made-by-hand": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Made by hand in Montréal. Fait avec passion.</p></footer></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "third-party-banner": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Cookie banner made by <a href=\"https://www.cookiebot.com/\">Cookiebot</a></p></footer></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "self-credit": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Site web par <a href=\"https://www.bistro-acme.example/equipe\">Bistro Acme</a></p></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "own-site-links": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><nav><a href=\"/realisations/\">Nos réalisations</a><a href=\"/fr/realisation/\">Réalisation</a></nav><footer><p><a href=\"https://www.bistro-acme.example/agence-web\">Agence web</a></p></footer></body></html>",
+   "note": "a portfolio page of the site itself",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "realisation-label": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Zeta",
+      "stated",
+      null,
+      "Footer",
+      "https://zeta.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Réalisation : <a href=\"https://zeta.example/\">Agence Zeta</a></p></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "agence-web-link": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Omega",
+      "stated",
+      null,
+      "Footer",
+      "https://omega.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Agence web <a href=\"https://omega.example/\">Agence Omega</a></p></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "agence-web-in-link": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Web Rive-Sud",
+      "stated",
+      null,
+      "Footer",
+      "https://agendafamilial.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>© 2026 Bistro Acme – Hébergement Web Montréal – <a href=\"https://agendafamilial.example/\">Agence Web Rive-Sud</a></p></footer></body></html>",
+   "note": "the phrase is the start of the link's text",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "made-in-framer": {
+   "expect": {
+    "credits": [
+     [
+      "Framer",
+      "likely",
+      null,
+      "Site builder badge",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><a href=\"https://www.framer.com/?utm=made\">Made in Framer</a></footer></body></html>",
+   "lang": "en",
+   "details": [
+    "Site builder badge, likely made by the owner"
+   ],
+   "url": "https://www.bistro-acme.example/"
+  },
+  "made-in-quebec": {
+   "expect": {
+    "credits": [],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Fait au Québec. Made in Montréal.</p></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "wix-banner": {
+   "expect": {
+    "credits": [
+     [
+      "Wix",
+      "likely",
+      null,
+      "Site builder badge",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>This site was designed with the <img src=\"/w.png\" alt=\"WIX\"><span>.com</span> website builder. Create your website today.</p></footer></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "tail-no-footer": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Eta",
+      "stated",
+      null,
+      "End of the page",
+      "https://eta.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><p>Site web par Agence Faux</p><p>Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. </p><p>Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. </p><p>Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. Notre menu change chaque semaine avec les produits du marché. </p><div class=\"legal\"><p>© 2026 Bistro Acme</p><p>Site web par <a href=\"https://eta.example/\">Agence Eta</a></p></div></body></html>",
+   "note": "no footer element: the last 20 % of the text",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "image-alt-link": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Theta",
+      "stated",
+      null,
+      "Footer",
+      "https://theta.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Site by <a href=\"https://theta.example/\"><img src=\"/t.png\" alt=\"Agence Theta\"></a></p></footer></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "image-no-alt-link": {
+   "expect": {
+    "credits": [
+     [
+      "iota.example",
+      "stated",
+      null,
+      "Footer",
+      "https://iota.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Site by <a href=\"https://iota.example/\"><img src=\"/i.png\"></a></p></footer></body></html>",
+   "lang": "en",
+   "note": "named by its host, never invented",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "order": {
+   "expect": {
+    "credits": [
+     [
+      "Studio A",
+      "stated",
+      null,
+      "Footer",
+      "https://a.example/"
+     ],
+     [
+      "Studio H",
+      "stated",
+      "Development",
+      "humans.txt",
+      null
+     ],
+     [
+      "Studio C",
+      "stated",
+      "Development",
+      "HTML comment",
+      null
+     ],
+     [
+      "Studio T",
+      "likely",
+      null,
+      "Theme style.css: Author",
+      null
+     ],
+     [
+      "Studio M",
+      "likely",
+      null,
+      "Meta tag",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"><meta name=\"author\" content=\"Studio M\"></head><body><!-- Developed by Studio C --><footer>Site by <a href=\"https://a.example/\">Studio A</a></footer></body></html>",
+   "lang": "en",
+   "humans": {
+    "url": "https://www.bistro-acme.example/humans.txt",
+    "status": 200,
+    "type": "text/plain; charset=utf-8",
+    "text": "/* TEAM */\nDeveloper: Studio H\n"
+   },
+   "themes": [
+    {
+     "slug": "bistro",
+     "author": "Studio T",
+     "authorUri": "",
+     "child": false,
+     "active": true
+    }
+   ],
+   "note": "Stated before Likely; within each footer, humans.txt, comment, theme, meta",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "contentinfo-role": {
+   "expect": {
+    "credits": [
+     [
+      "Studio Rho",
+      "stated",
+      null,
+      "Footer",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><div role=\"contentinfo\"><p>Crafted by Studio Rho</p></div></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "class-credit-zone": {
+   "expect": {
+    "credits": [
+     [
+      "Studio Sigma",
+      "stated",
+      "Development",
+      "Footer",
+      "https://sigma.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><main><p>Menu</p></main><div class=\"site-credits\">Développé par <a href=\"https://sigma.example/\">Studio Sigma</a> | Mentions légales</div><footer>© 2026</footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "uppercase-fr": {
+   "expect": {
+    "credits": [
+     [
+      "AGENCE PI",
+      "stated",
+      "Development",
+      "Footer",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>DÉVELOPPÉ PAR AGENCE PI</p></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "made-with-love": {
+   "expect": {
+    "credits": [
+     [
+      "Studio Tau",
+      "stated",
+      null,
+      "Footer",
+      "https://tau.example/"
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Made with ♥ by <a href=\"https://tau.example/\">Studio Tau</a></p></footer></body></html>",
+   "lang": "en",
+   "url": "https://www.bistro-acme.example/"
+  },
+  "conception-fr": {
+   "expect": {
+    "credits": [
+     [
+      "Agence Phi",
+      "stated",
+      "Design",
+      "Footer",
+      null
+     ]
+    ],
+    "notes": []
+   },
+   "html": "<!doctype html><html lang=\"fr\"><head><title>Bistro Acme | Restaurant</title><meta property=\"og:site_name\" content=\"Bistro Acme\"></head><body><footer><p>Conception web par Agence Phi. Tous droits réservés.</p></footer></body></html>",
+   "url": "https://www.bistro-acme.example/"
+  }
+ }
+}
