@@ -119,7 +119,7 @@ const HUMANS_ROLES = [
 const HUMANS_SITE_KEYS = /^(?:site|web|website|url|link)$/i;
 
 const GENERIC_NAMES = /^(?:hand|hands|humans?|people|us|me|you|myself|our\s+team|the\s+team|the\s+owner|owner|nous|moi|vous|notre\s+équipe|des\s+humains|la\s+main|love|passion|coffee|scratch|ai|chatgpt|claude|a\s+human|real\s+people)(?![\p{L}\p{N}])/iu;
-const GENERIC_META = /^(?:admin|administrator|webmaster|root|user|author|anonymous|null|undefined|unknown|n\/a|none|wordpress|editor|test|site\s+admin)$/i;
+const GENERIC_META = /^(?:admin|administrator|webmaster|root|user|author|anonymous|null|undefined|unknown|n\/a|none|wordpress|editor|test|site\s+admin|your\s+name|john\s+doe|jane\s+doe|name|team|staff|équipe|equipe|me|you|nous|moi)$/i;
 const LEGAL_SUFFIX = /[\s,]+(?:inc|ltd|ltée|ltee|llc|sarl|sas|gmbh|enr|corp|limited)\.?$/i;
 
 const ORDER = { footer: 0, humans: 1, comment: 2, theme: 3, meta: 4, badge: 5 };
@@ -137,7 +137,7 @@ export const norm = (s) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^\p{L}\p{N}]+/gu, '');
 const nameKey = (s) => norm(String(s ?? '').replace(LEGAL_SUFFIX, ''));
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -167,7 +167,10 @@ export function safeUrl(href, base) {
   }
 }
 
-const platformByName = (name) => PLATFORMS.find((p) => norm(p.name) === norm(name)) ?? null;
+const platformByName = (name) => {
+  const bare = String(name ?? '').replace(/\.(?:com|org|co|net|io)$/i, '');
+  return PLATFORMS.find((p) => norm(p.name) === norm(bare)) ?? null;
+};
 function platformOf(name, url) {
   const host = hostOf(url);
   return platformByName(name) ?? PLATFORMS.find((p) => host && onDomain(host, p.domains)) ?? null;
@@ -187,7 +190,7 @@ function selfKeys(s, pageUrl) {
   const keys = new Set();
   const add = (v) => {
     const k = nameKey(v);
-    if (k.length >= 3) keys.add(k);
+    if (k.length >= (/[^\x00-\x7f]/.test(k) ? 2 : 3)) keys.add(k);
   };
   add(s.siteName);
   for (const part of str(s.title).split(/\s[|–—·•:-]\s|\s-\s|\|/)) add(part);
@@ -232,7 +235,10 @@ const cutAtDelimiter = (raw) => {
 };
 
 function cleanName(raw) {
-  let n = cutAtDelimiter(raw)
+  // "our team", "notre équipe" and the like are checked before the article is dropped.
+  const cut = cutAtDelimiter(raw);
+  if (GENERIC_NAMES.test(cut.trim()) || GENERIC_META.test(cut.trim())) return '';
+  let n = cut
     .replace(/^(?:l['’]\s*|the\s+|notre\s+|our\s+)/i, '')
     .replace(/[\s.:–—-]+$/, '')
     .replace(/[\s♥♡❤💛💜💙]+$/u, '')
@@ -314,7 +320,12 @@ export function parseHumans(text) {
   let section = null;
   let last = null;
   for (const raw of str(text).slice(0, 64 * 1024).split(/\r?\n/)) {
+    if (out.length >= 20) break; // a team list that long is not a builder credit
     const line = raw.trim();
+    if (line.length > 300) {
+      last = null;
+      continue;
+    }
     if (!line) {
       last = null;
       continue;
@@ -344,15 +355,9 @@ export function parseHumans(text) {
       last = { name, url, role: role[1], snippet: clip(line, 100) };
       out.push(last);
     } else if (HUMANS_SITE_KEYS.test(key)) {
-      if (url && !text2) {
-        if (last && !last.url) last.url = url;
-      } else if (text2 && !url) {
-        const name = cleanName(text2);
-        if (name && !GENERIC_NAMES.test(name)) {
-          last = { name, url: null, role: null, snippet: clip(line, 100) };
-          out.push(last);
-        }
-      }
+      // `Site:` and `Web:` only give the credit above its link, never a credit of their own.
+      const link = url || (/^(?:www\.)?[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?:\/\S*)?$/u.test(text2) ? safeUrl(`https://${text2}`) : null);
+      if (link && last && !last.url) last.url = link;
     }
   }
   return out;
@@ -386,7 +391,12 @@ export function detectBuilder(signals, { humans = null, themes = null, tech = nu
   const note = (t) => !notes.includes(t) && notes.push(t);
   const push = (c, rank, source, kind) => {
     const name = clip(c.name, 60);
-    if (!name || isSelf(name) || notBuilder(name, c.url)) return;
+    if (!name || found.length >= 40 || isSelf(name) || notBuilder(name, c.url)) return;
+    const vendor = rank === ORDER.theme ? null : THEME_VENDORS.find((v) => v.match.test(name) || (hostOf(c.url) && onDomain(hostOf(c.url), v.hosts)));
+    if (vendor) {
+      note(`Theme by ${vendor.name}`);
+      return;
+    }
     const platform = platformOf(name, c.url);
     if (platform) {
       note(`Platform credit: ${platform.name}`);
@@ -419,7 +429,7 @@ export function detectBuilder(signals, { humans = null, themes = null, tech = nu
   const wpThemes = list(themes ?? tech?.wordpress?.themes);
   for (const t of wpThemes) {
     const author = clip(t?.author, 80);
-    if (!author) continue;
+    if (!author || GENERIC_META.test(author) || GENERIC_NAMES.test(author)) continue;
     const uri = safeUrl(t.authorUri);
     const vendor = vendorOf(author, uri);
     if (vendor) {
@@ -493,8 +503,8 @@ export function detectBuilder(signals, { humans = null, themes = null, tech = nu
     credits.push({ name: 'Lovable', url: null, kind: 'likely', role: null, source: 'AI site builder', detail: 'AI site builder: made by the owner or a freelancer, likely', evidence: lovable.tells });
   }
 
-  const checked = ['footer', 'meta tags', 'HTML comments'];
-  if (humans) checked.push('humans.txt');
+  const checked = s.unread ? ['HTML comments'] : ['footer', 'meta tags', 'HTML comments'];
+  if (humans && typeof humans.status === 'number') checked.push('humans.txt');
   if (tech?.wordpress || wpThemes.length) checked.push('theme header');
   return { credits, notes, checked };
 }

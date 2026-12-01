@@ -684,9 +684,11 @@ export function collectBuilderSignals(doc = document, loc = location) {
     for (let i = 0; n && i < 12 && !BLOCK.test(tag(n)) && tag(n) !== 'body'; i++) n = n.parentNode;
     return n;
   };
+  // The zone being read: its own class ("footer-logo") never makes its links a logo strip.
+  let zoneRoot = null;
   const inStrip = (a) => {
     let n = a;
-    for (let depth = 0; n && depth < 12 && tag(n) !== 'body'; depth++) {
+    for (let depth = 0; n && depth < 12 && tag(n) !== 'body' && n !== zoneRoot; depth++) {
       const p = n.parentNode;
       if (n !== a && n.nodeType === 1 && STRIP.test(marks(n))) return true;
       if (depth < 3 && p && p.nodeType === 1 && imageOnly(n) && logoBlock(p)) return true;
@@ -732,8 +734,14 @@ export function collectBuilderSignals(doc = document, loc = location) {
       if (inside) continue;
       picked.add(el);
       if (isFooter) footer = true;
-      out.zones.push({ kind: isFooter ? 'footer' : 'class', text: textOf(el, 2000), links: Array.from(el.getElementsByTagName('a')).slice(0, 60).map(linkInfo) });
+      zoneRoot = el;
+      // A long footer keeps its start and its end: the credit is usually last.
+      let text = textOf(el, 2000);
+      if (text.length >= 2000) text = `${textOf(el, 700)}\n${textOf(el, 1299, { reverse: true })}`;
+      const anchors = Array.from(el.getElementsByTagName('a'));
+      out.zones.push({ kind: isFooter ? 'footer' : 'class', text, links: [...anchors.slice(0, 30), ...anchors.slice(30).slice(-30)].map(linkInfo) });
     }
+    zoneRoot = null;
     if (!footer && doc.body) {
       const total = String(doc.body.textContent || '').length;
       const links = [];

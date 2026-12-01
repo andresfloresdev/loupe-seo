@@ -231,7 +231,7 @@ function loadTech(tabId, id, signalsReady) {
     if (!base || !own) throw new Error('The page returned no data.');
     signals = { ...base, ...own, live };
     // Comments are read once, by collectTechSignals.
-    builderSignals = built ? { ...built, comments: own.comments } : null;
+    builderSignals = built ? { ...built, comments: own.comments } : { unread: true, comments: own.comments };
     const http = await httpReady;
     headers = http && !http.failed ? http.headers : null;
     const result = withBuilder(detectTech(signals, headers));

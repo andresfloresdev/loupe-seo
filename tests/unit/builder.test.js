@@ -355,3 +355,82 @@ test('the theme credit’s detail names the source once, with the author and its
   assert.equal(out.credits[0].detail, 'Child theme style.css: Author: Atelier Delta (https://delta.example/)');
   assert.deepEqual(out.credits[0].evidence, ['Child theme style.css: Author: Atelier Delta (https://delta.example/)', 'Link: https://delta.example/']);
 });
+
+// ---- the attack round (found by a reader who did not build it) ---------------------------
+
+const credits = (zoneText, links = [], extra = {}) => detectBuilder({ zones: [{ kind: 'footer', text: zoneText, links }], ...extra }, { pageUrl: 'https://acme.example/' });
+
+test('a hostile humans.txt cannot freeze the popup: parsing stays linear', () => {
+  for (const hostile of [`/*${' '.repeat(60000)}!`, `# ${'a '.repeat(30000)}`, `${'x'.repeat(60000)}: y`, `Developer: ${' '.repeat(60000)}z`]) {
+    const t = Date.now();
+    parseHumans(hostile);
+    assert.ok(Date.now() - t < 200, `${hostile.slice(0, 12)}… took ${Date.now() - t} ms`);
+  }
+  const t = Date.now();
+  const out = detectBuilder({ zones: [{ kind: 'footer', text: 'Site by '.repeat(300), links: [] }], comments: ['Developed by '.repeat(20)] }, { humans: { status: 200, type: 'text/plain', text: '/* TEAM */\n' + 'Developer: A\n'.repeat(4000) }, pageUrl: 'https://acme.example/' });
+  assert.ok(Date.now() - t < 500 && out.credits.length >= 1, `${Date.now() - t} ms`);
+});
+
+test('“our team”, “notre équipe” and other placeholders are never a builder, whichever article comes first', () => {
+  for (const text of ['Site web par notre équipe', 'Made with ♥ by the team', 'Crafted by our team in Montréal', 'Built by the owner', 'Réalisé par nous', 'Website by us']) {
+    assert.deepEqual(credits(text).credits, [], text);
+  }
+  const themeAuthors = ['admin', 'Your Name', 'John Doe', 'Me', 'Administrator', 'team'];
+  for (const author of themeAuthors) {
+    const out = detectBuilder({}, { themes: [{ slug: 'x', author, authorUri: '', child: false, active: true }], pageUrl: 'https://acme.example/' });
+    assert.deepEqual(out.credits, [], author);
+  }
+});
+
+test('a platform named with its domain is the platform: Website by Wix.com', () => {
+  const out = credits('Website by Wix.com');
+  assert.deepEqual([out.credits, out.notes], [[], ['Platform credit: Wix']]);
+});
+
+test('a credit at the end of a long footer is found: the zone keeps its start and its end', () => {
+  const nav = Array.from({ length: 150 }, (_, i) => `<li><a href="/page-${i}">Page numéro ${i}</a></li>`).join('');
+  const html = `<html><body><main>x</main><footer><ul>${nav}</ul><p>Site web par <a href="https://agencex.example/">Agence X</a></p></footer></body></html>`;
+  const sig = collectBuilderSignals(parseHtml(html), { href: 'https://acme.example/', hostname: 'acme.example' });
+  assert.ok(sig.zones[0].text.length <= 2000);
+  assert.ok(sig.zones[0].links.length <= 60);
+  assert.deepEqual(shape(detectBuilder(sig, { pageUrl: 'https://acme.example/' })), [['Agence X', 'stated', null, 'Footer', 'https://agencex.example/']]);
+  const head = `<html><body><footer><p>Site web par <a href="https://agencey.example/">Agence Y</a></p><ul>${nav}</ul></footer></body></html>`;
+  const sig2 = collectBuilderSignals(parseHtml(head), { href: 'https://acme.example/', hostname: 'acme.example' });
+  assert.deepEqual(detectBuilder(sig2, { pageUrl: 'https://acme.example/' }).credits.map((c) => c.name), ['Agence Y']);
+});
+
+test('a theme vendor named in the footer is a note, never the builder', () => {
+  for (const [text, href, note] of [['Developed by ThemeIsle', 'https://themeisle.com/', 'Theme by Themeisle'], ['Designed by ThemeGrill', 'https://themegrill.com', 'Theme by ThemeGrill']]) {
+    const out = credits(text, [{ href, text: text.split(' by ')[1], block: text }]);
+    assert.deepEqual(out.credits, [], text);
+    assert.equal(out.notes.length, 1, text);
+    assert.match(out.notes[0], /^Theme by /);
+  }
+});
+
+test('humans.txt: a Site line with a bare domain gives the credit above its link, never a credit of its own', () => {
+  assert.deepEqual(parseHumans('/* TEAM */\nOwner: Marie Tremblay\nSite: marietremblay.ca\n'), []);
+  assert.deepEqual(parseHumans('/* TEAM */\nDeveloper: Studio Six\nSite: studio-six.example\n').map((c) => [c.name, c.url]), [['Studio Six', 'https://studio-six.example/']]);
+});
+
+test('names in any script: the business itself is still itself, and two designers stay two rows', () => {
+  const ru = detectBuilder({ title: 'Пекарня Москва', siteName: 'Пекарня Москва', metas: [{ name: 'author', content: 'Пекарня Москва' }] }, { pageUrl: 'https://pekarnya.example/' });
+  assert.deepEqual(ru.credits, []);
+  const jp = detectBuilder({ siteName: '株式会社ガンマ', metas: [{ name: 'author', content: '株式会社ガンマ' }] }, { pageUrl: 'https://gamma.example/' });
+  assert.deepEqual(jp.credits, []);
+  const two = credits('Design by 株式会社アルファ / Developed by 株式会社ベータ');
+  assert.deepEqual(two.credits.map((c) => c.name), ['株式会社アルファ', '株式会社ベータ']);
+});
+
+test('a footer whose own class says logo or client still gives its credit; a strip inside it does not', () => {
+  const html = `<html><body><footer class="footer-logo client-footer"><p>Site by <a href="https://agencez.example/">Agence Z</a></p><ul class="client-marquee"><li><a href="https://c.example/">Client C</a></li></ul></footer></body></html>`;
+  const sig = collectBuilderSignals(parseHtml(html), { href: 'https://acme.example/', hostname: 'acme.example' });
+  assert.deepEqual(detectBuilder(sig, { pageUrl: 'https://acme.example/' }).credits.map((c) => c.name), ['Agence Z']);
+});
+
+test('what was checked is only what was read: an unread page, a humans.txt that never answered', () => {
+  const unread = detectBuilder({ unread: true, comments: [] }, { humans: { status: 404, error: 'HTTP 404' }, pageUrl: 'https://acme.example/' });
+  assert.deepEqual(unread.checked, ['HTML comments', 'humans.txt']);
+  const down = detectBuilder({}, { humans: { error: 'Timed out' }, pageUrl: 'https://acme.example/' });
+  assert.deepEqual(down.checked, ['footer', 'meta tags', 'HTML comments']);
+});
