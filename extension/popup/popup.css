@@ -1648,7 +1648,15 @@ pre.raw {
 }
 
 .bb-search {
-  margin-top: 10px;
+  margin: 10px 2px 16px;
+}
+
+.bb-search .link {
+  color: var(--text);
+}
+
+.bb-search .link:hover {
+  color: var(--accent);
 }
 
 /* States ------------------------------------------------------------------ */
