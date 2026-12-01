@@ -1,10 +1,12 @@
-import { h, chip, section, copyButton, emptyState, spinner, icon, clear, stagger, reducedMotion } from '../ui.js';
+import { h, chip, section, copyButton, emptyState, spinner, icon, clear, stagger, reducedMotion, safeHref, openUrl } from '../ui.js';
 import { GROUPS, updateLabel, copyList } from '../../lib/tech.js';
+import { googleSearchUrl, domainOf } from '../../lib/tools.js';
 
 // Tech tab. Page results paint first (ctx.techPageReady), then what the
-// site's own WordPress URLs say (ctx.techProbesReady), then the latest
-// versions (ctx.techReady). Every page string reaches the DOM through h()
-// (textContent), never innerHTML.
+// site's humans.txt and its own WordPress URLs say (ctx.techProbesReady), then
+// the latest versions (ctx.techReady). Every page string reaches the DOM
+// through h() (textContent), never innerHTML. "Built by" (lib/builder.js) sits
+// above the groups.
 
 const count = (n, word) => `${n ?? 0} ${word}${n === 1 ? '' : 's'}`;
 
@@ -120,6 +122,91 @@ function probesBlock(ctx, stage) {
   );
 }
 
+// ---- Built by -------------------------------------------------------------------
+
+// The builder's name, linked to its site in a new tab when the link is a web one.
+function creditName(c) {
+  const href = safeHref(c.url);
+  if (!href) return h('b', {}, c.name);
+  return h(
+    'b',
+    {},
+    h(
+      'a',
+      {
+        class: 'link bb-link',
+        href,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        title: href,
+        onClick: (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openUrl(href, { active: !(e.metaKey || e.ctrlKey) });
+        },
+      },
+      c.name,
+    ),
+  );
+}
+
+function creditRow(c, key, isNew) {
+  return h(
+    'div',
+    { class: `tr-row bb-row${isNew ? ' tr-new' : ''}`, dataset: { key, kind: c.kind } },
+    h(
+      'div',
+      { class: 'tr-head' },
+      h(
+        'div',
+        { class: 'tr-name' },
+        creditName(c),
+        c.kind === 'stated'
+          ? chip('Stated', 'neutral', { title: 'The site says so itself. Open the signals to see where.' })
+          : chip('Likely', 'outline', { title: 'Inferred, not stated by the site. Open the signals to see from what.' }),
+      ),
+    ),
+    c.detail ? h('div', { class: 'te-sub muted' }, c.detail) : null,
+    evidenceList(c.evidence),
+  );
+}
+
+// The credits found, or what was checked; a note line per platform or theme
+// vendor; a spinner while humans.txt is read; a web search link, always.
+function builderSection(ctx, stage, state, open, counter) {
+  const b = ctx.tech?.builder;
+  if (!b) return null;
+  const reading = stage === 'page';
+  const rows = [];
+  for (const c of b.credits) {
+    const key = `builder|${c.name}`;
+    const el = creditRow(c, key, state.painted && !state.keys.has(key) && !reducedMotion);
+    if (open.has(key)) el.querySelector('.tr-ev')?.setAttribute('open', '');
+    rows.push(state.painted ? el : stagger(el, counter.i++));
+  }
+  for (const n of b.notes) rows.push(h('div', { class: 'tr-row bb-note' }, h('div', { class: 'te-sub muted' }, n)));
+  if (!b.credits.length && !reading) {
+    const done = b.checked.length > 1 ? `${b.checked.slice(0, -1).join(', ')} and ${b.checked.at(-1)}` : b.checked[0];
+    rows.unshift(h('div', { class: 'tr-row bb-none' }, h('div', { class: 'muted' }, 'No credit on this site'), h('div', { class: 'te-sub muted' }, `Checked the ${done}.`)));
+  }
+  const url = ctx.page?.url ?? ctx.tab?.url ?? '';
+  const domain = domainOf(url);
+  const search = domain ? googleSearchUrl(`"${domain}" (portfolio OR réalisations OR "site by" OR "site web par")`, ctx.settings?.googleDomain) : null;
+  return section(
+    'Built by',
+    rows.length ? h('div', { class: 'card list tr-list bb-list' }, rows) : null,
+    reading ? h('p', { class: 'note tr-reading bb-reading' }, spinner(), ' Reading humans.txt…') : null,
+    search
+      ? h(
+          'p',
+          { class: 'note bb-search' },
+          h('a', { class: 'link', href: search, target: '_blank', rel: 'noopener noreferrer', onClick: (e) => (e.preventDefault(), openUrl(search, { active: !(e.metaKey || e.ctrlKey) })) }, 'Search the web for who built it'),
+          ' Agencies list their clients on portfolio pages.',
+        )
+      : null,
+  );
+}
+
 function emptyText(r) {
   const c = r.checked ?? {};
   const parts = [count(c.generators, 'generator tag'), count(c.urls, 'asset URL'), count(c.inline, 'inline script'), count(c.comments, 'HTML comment')];
@@ -139,8 +226,14 @@ function paint(ctx, body, stage, state) {
   }
 
   const groups = GROUPS.map((g) => ({ ...g, rows: rowsFor(r, g.id) })).filter((g) => g.rows.length);
+  const counter = { i: 0 };
+  const builder = builderSection(ctx, stage, state, open, counter);
+  const builderKeys = (r.builder?.credits ?? []).map((c) => `builder|${c.name}`);
   if (!groups.length) {
+    if (builder) body.append(builder);
     body.append(h('div', { class: 'card tr-empty te-empty' }, emptyState('Nothing recognized', emptyText(r), 'search')));
+    state.painted = true;
+    state.keys = new Set(builderKeys);
     return;
   }
 
@@ -159,7 +252,8 @@ function paint(ctx, body, stage, state) {
     ),
   );
 
-  let i = 0;
+  if (builder) body.append(builder);
+  let i = counter.i;
   for (const g of groups) {
     const card = h('div', { class: 'card list tr-list' });
     for (const row of g.rows) {
@@ -187,7 +281,7 @@ function paint(ctx, body, stage, state) {
     ),
   );
   state.painted = true;
-  state.keys = new Set(groups.flatMap((g) => g.rows.map((x) => x.key)));
+  state.keys = new Set([...builderKeys, ...groups.flatMap((g) => g.rows.map((x) => x.key))]);
 }
 
 export function render(ctx, el) {

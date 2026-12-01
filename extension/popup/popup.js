@@ -1,8 +1,9 @@
 import { api, runInTab } from '../lib/api.js';
-import { collectPage, collectTrackerSignals, readTrackerState, collectTechSignals, readTechState } from '../lib/inject.js';
-import { fetchPageHeaders, fetchRobotsTxt, fetchGtmContainer, fetchWordPressProbes } from '../lib/net.js';
+import { collectPage, collectTrackerSignals, readTrackerState, collectTechSignals, readTechState, collectBuilderSignals } from '../lib/inject.js';
+import { fetchPageHeaders, fetchRobotsTxt, fetchGtmContainer, fetchWordPressProbes, fetchHumansTxt } from '../lib/net.js';
 import { detectTrackers, containerTargets, LIVE_GLOBALS } from '../lib/trackers.js';
 import { detectTech, probeTargets, latestTargets, withLatest } from '../lib/tech.js';
+import { detectBuilder } from '../lib/builder.js';
 import { fetchLatest } from '../lib/latest.js';
 import { getSettings } from '../lib/settings.js';
 import { IS_CHROME } from '../lib/platform.js';
@@ -195,27 +196,45 @@ function loadTrackers(tabId, id, signalsReady) {
 }
 
 // Read-only too: the page's code, markers and live state, its response
-// headers (the Overview's fetch, not a second one), then on WordPress pages a
-// few of the site's own URLs, then the latest versions. Each stage repaints.
+// headers (the Overview's fetch, not a second one), then the site's humans.txt
+// and, on WordPress pages, a few of its own URLs, then the latest versions.
+// Each stage repaints. `ctx.tech.builder` (lib/builder.js: who built the site)
+// is set at the page stage and refined at the probes stage.
 function loadTech(tabId, id, signalsReady) {
   const mine = () => id === loadId;
   const httpReady = ctx.httpReady;
   let signals = null;
   let headers = null;
+  let builderSignals = null;
+  const withBuilder = (result, humans = null) => {
+    if (!result || result.error || !builderSignals) return result;
+    try {
+      return { ...result, builder: detectBuilder(builderSignals, { humans, tech: result, pageUrl: signals.url }) };
+    } catch (e) {
+      console.warn('[loupe] builder', e);
+      return result;
+    }
+  };
   const page = (async () => {
-    const [base, own, live] = await Promise.all([
+    const [base, own, live, built] = await Promise.all([
       signalsReady,
       runInTab(tabId, collectTechSignals),
       runInTab(tabId, readTechState, [], { world: 'MAIN' }).catch((e) => {
         console.warn('[loupe] page-world read', e);
         return null;
       }),
+      runInTab(tabId, collectBuilderSignals).catch((e) => {
+        console.warn('[loupe] builder signals', e);
+        return null;
+      }),
     ]);
     if (!base || !own) throw new Error('The page returned no data.');
     signals = { ...base, ...own, live };
+    // Comments are read once, by collectTechSignals.
+    builderSignals = built ? { ...built, comments: own.comments } : null;
     const http = await httpReady;
     headers = http && !http.failed ? http.headers : null;
-    const result = detectTech(signals, headers);
+    const result = withBuilder(detectTech(signals, headers));
     if (mine()) {
       ctx.techProbeTargets = probeTargets(signals, headers, result);
       ctx.tech = result;
@@ -230,16 +249,16 @@ function loadTech(tabId, id, signalsReady) {
     .then(async (result) => {
       if (result.error) return result;
       const targets = probeTargets(signals, headers, result);
-      if (!targets) return result;
       const core = result.tech.find((r) => r.id === 'wordpress')?.version;
-      const answers = await fetchWordPressProbes(signals.url, targets, { coreKnown: !!core });
-      const full = detectTech(signals, headers, answers);
+      // humans.txt on every web page, the WordPress probes on WordPress ones.
+      const [answers, humans] = await Promise.all([targets ? fetchWordPressProbes(signals.url, targets, { coreKnown: !!core }) : null, fetchHumansTxt(signals.url)]);
+      const full = withBuilder(detectTech(signals, headers, answers), humans);
       if (mine()) ctx.tech = full;
       return full;
     })
     .catch((e) => {
       // Keep the page results; the probes just stay unread.
-      console.warn('[loupe] WordPress probes', e);
+      console.warn('[loupe] probes', e);
       return ctx.tech;
     });
   const all = probes

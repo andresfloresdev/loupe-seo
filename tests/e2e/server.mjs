@@ -13,7 +13,10 @@ export function startServer() {
   // ua: every /ua-page request's User-Agent. requests: every request, with what
   // tells a page load (dest "document") from a fetch (dest "empty"). all: the
   // same, never cleared, for the suite-wide checks.
-  const seen = { ua: [], requests: [], all: [] };
+  // humans: what /humans.txt answers right now ({ type, body, status, delay }),
+  // or null for a 404. One origin has one humans.txt, so a test sets it just
+  // before it opens the popup that reads it.
+  const seen = { ua: [], requests: [], all: [], humans: null };
   const server = http.createServer(async (req, res) => {
     const base = `http://${req.headers.host}`;
     const url = new URL(req.url, base);
@@ -93,7 +96,7 @@ export function startServer() {
       res.writeHead(200, { 'content-type': 'application/json; charset=UTF-8' });
       return res.end(JSON.stringify({ namespaces: WP_NAMESPACES }));
     }
-    if (url.pathname === '/wp/wp-content/themes/loupe-child/style.css') return css(`/*\nTheme Name: Loupe Child\nTemplate: twentytwentyfive\nVersion: 1.2.0\n*/\nbody{margin:0}`);
+    if (url.pathname === '/wp/wp-content/themes/loupe-child/style.css') return css(`/*\nTheme Name: Loupe Child\nTemplate: twentytwentyfive\nVersion: 1.2.0\nAuthor: Studio Loupe\nAuthor URI: https://studio-loupe.example/\n*/\nbody{margin:0}`);
     if (url.pathname === '/wp/wp-content/themes/twentytwentyfive/style.css') return css(`/*\nTheme Name: Twenty Twenty-Five\nAuthor: the WordPress team\nVersion: 1.2\n*/`);
     if (/^\/wp\/wp-content\/(?:themes|plugins)\/.+\.css$/.test(url.pathname)) return css('/* asset */');
     if (/^\/wp\/wp-(?:content|includes)\/.+\.js$/.test(url.pathname) || /^\/_next\/static\/.+\.js$/.test(url.pathname)) {
@@ -118,6 +121,26 @@ export function startServer() {
     }
     if (url.pathname === '/tech-astro') return html(ASTRO_PAGE, { server: 'cloudflare', 'cf-ray': '9a1b2c3d4e5f6a7b-YUL' });
     if (url.pathname === '/tech-angular') return html(ANGULAR_PAGE, { 'x-served-by': 'cache-yul8920045-YUL' });
+    // Who built the site (LOUPE-11): pages with a footer credit, a logo strip
+    // only, a plain footer whose humans.txt names the developer, and the
+    // humans.txt itself.
+    if (url.pathname === '/humans.txt') {
+      const h = seen.humans;
+      if (!h) return html('<!doctype html><title>404</title>', {}, 404);
+      setTimeout(() => {
+        res.writeHead(h.status ?? 200, { 'content-type': h.type ?? 'text/plain; charset=utf-8' });
+        res.end(h.body);
+      }, h.delay ?? 0);
+      return;
+    }
+    if (url.pathname === '/builder-footer') return html(BUILDER_FOOTER_PAGE);
+    if (url.pathname === '/builder-strip') return html(BUILDER_STRIP_PAGE);
+    if (url.pathname === '/builder-humans') return html(BUILDER_HUMANS_PAGE);
+    // The unit tests' excerpts (tests/unit/fixtures/builder-excerpts.json), as pages.
+    if (url.pathname.startsWith('/builder-case/')) {
+      const x = BUILDER_CASES[decodeURIComponent(url.pathname.slice('/builder-case/'.length))];
+      return x ? html(x.html) : html('<!doctype html><title>404</title>', {}, 404);
+    }
     if (url.pathname === '/app.js') {
       res.writeHead(200, { 'content-type': 'text/javascript' });
       return res.end('window.app = true;');
@@ -464,6 +487,50 @@ ${feed ? `<link rel="alternate" type="application/rss+xml" title="Fixture &raquo
 
 // Next.js, as its pages give it away, with a feed link that only a WordPress
 // page would make Loupe follow.
+export const BUILDER_CASES = JSON.parse(readFileSync(path.join(here, '..', 'unit', 'fixtures', 'builder-excerpts.json'), 'utf8')).cases;
+
+const BUILDER_FOOTER_PAGE = `<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Boulangerie Fixture | Montréal</title><meta property="og:site_name" content="Boulangerie Fixture"></head>
+<body>
+<h1>Boulangerie Fixture</h1>
+<p>Du pain, tous les matins.</p>
+<footer>
+  <p>© 2026 Boulangerie Fixture. Tous droits réservés.</p>
+  <p><a href="https://www.facebook.com/fixture">Facebook</a> <a href="https://www.instagram.com/fixture">Instagram</a></p>
+  <p>Fièrement propulsé par <a href="https://wordpress.org/">WordPress</a></p>
+  <p>Site web par <a href="https://agence-fixture.example/">Agence Fixture</a></p>
+</footer>
+</body>
+</html>`;
+
+const BUILDER_STRIP_PAGE = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture Studio | Montréal</title><meta property="og:site_name" content="Fixture Studio"></head>
+<body>
+<h1>Fixture Studio</h1>
+<p>We make furniture.</p>
+<footer>
+  <p>They trust us</p>
+  <ul class="client-marquee">
+${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => `    <li><a href="https://client-${i}.example/"><img src="/a.png" alt="Agence web Client ${i}" width="40" height="40"></a></li>`).join('\n')}
+  </ul>
+  <p><a href="https://www.instagram.com/fixture">Instagram</a> <a href="https://www.linkedin.com/company/fixture">LinkedIn</a></p>
+  <p>© 2026 Fixture Studio</p>
+</footer>
+</body>
+</html>`;
+
+const BUILDER_HUMANS_PAGE = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Humans Fixture | Laval</title><meta property="og:site_name" content="Humans Fixture"></head>
+<body>
+<h1>Humans Fixture</h1>
+<p>A page whose footer says nothing.</p>
+<footer><p>© 2026 Humans Fixture</p></footer>
+</body>
+</html>`;
+
 const NEXT_PAGE = `<!doctype html>
 <html lang="en">
 <head>

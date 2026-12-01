@@ -212,10 +212,28 @@ export async function fetchCapped(url, max, timeout = 12000) {
       } catch {}
       return { url, status: res.status, error: `HTTP ${res.status}` };
     }
-    return { url, status: res.status, ...(await readCapped(res, max)) };
+    return { url, status: res.status, type: res.headers?.get?.('content-type') ?? '', ...(await readCapped(res, max)) };
   } catch (e) {
     return { url, error: errorText(e) };
   }
+}
+
+// The site's humans.txt (LOUPE-11): one request to /humans.txt on the page's
+// own origin, on every web page, not only WordPress ones. Without cookies,
+// redirects not followed, 64 KB. The answer is not judged here: many sites
+// answer their 404 page with a 200, so lib/builder.js humansUsable() reads the
+// content type and the text. Never throws.
+export const HUMANS_BYTES = 64 * 1024;
+export async function fetchHumansTxt(pageUrl) {
+  let origin;
+  try {
+    const u = new URL(pageUrl);
+    if (!/^https?:$/.test(u.protocol)) return { error: 'Not a web page' };
+    origin = u.origin;
+  } catch {
+    return { error: 'Invalid URL' };
+  }
+  return fetchCapped(`${origin}/humans.txt`, HUMANS_BYTES);
 }
 
 // The light WordPress probes (lib/tech.js probeTargets picks the URLs from the

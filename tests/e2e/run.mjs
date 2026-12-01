@@ -672,6 +672,172 @@ async function suite(mode, extDir) {
     await n.close();
   }
 
+  // ------------------------------------------------------------------ built by
+  console.log('\nBuilt by');
+  const builtExternalFrom = external.length;
+  const readBuilt = (p) =>
+    p.evaluate(() => {
+      const sec = [...document.querySelectorAll('#panel-tech section')].find((x) => x.querySelector('.block-title')?.textContent === 'Built by');
+      if (!sec) return null;
+      const firstTitle = document.querySelector('#panel-tech section .block-title')?.textContent ?? '';
+      return {
+        first: firstTitle === 'Built by',
+        credits: [...sec.querySelectorAll('.bb-row')].map((r) => ({
+          name: r.querySelector('.tr-name b')?.textContent ?? '',
+          href: r.querySelector('.tr-name a')?.getAttribute('href') ?? null,
+          target: r.querySelector('.tr-name a')?.getAttribute('target') ?? null,
+          rel: r.querySelector('.tr-name a')?.getAttribute('rel') ?? null,
+          chip: r.querySelector('.tr-name .chip')?.textContent ?? '',
+          sub: r.querySelector('.te-sub')?.textContent ?? '',
+          evidence: [...r.querySelectorAll('.tr-ev li')].map((li) => li.textContent),
+        })),
+        notes: [...sec.querySelectorAll('.bb-note')].map((n) => n.textContent),
+        none: sec.querySelector('.bb-none')?.textContent ?? null,
+        reading: Boolean(sec.querySelector('.bb-reading')),
+        search: sec.querySelector('.bb-search a')?.getAttribute('href') ?? null,
+        text: sec.innerText,
+      };
+    });
+  const builtOverview = (p) =>
+    p.evaluate(() => {
+      const r = document.querySelector('#panel-overview .bb-overview');
+      return r && !r.hidden && r.getClientRects().length ? r.innerText.replace(/\s+/g, ' ').trim() : null;
+    });
+  const humansRequests = (from) => seen.all.slice(from).filter((r) => r.path === '/humans.txt');
+
+  {
+    // A footer credit in French, a platform credit and social links.
+    seen.humans = null;
+    const { page: pg, tabId } = await techPage('/builder-footer');
+    const from = seen.all.length;
+    const p = await techPopup(tabId);
+    const b = await readBuilt(p);
+    check('Built by sits at the top of the Tech tab, above every group', b?.first === true, JSON.stringify(b?.first));
+    check('footer credit: Agence Fixture, Stated, linked to its site in a new tab', b?.credits.length === 1 && b.credits[0].name === 'Agence Fixture' && b.credits[0].chip === 'Stated' && b.credits[0].href === 'https://agence-fixture.example/' && b.credits[0].target === '_blank' && /noopener/.test(b.credits[0].rel ?? ''), JSON.stringify(b?.credits));
+    check('…its detail line names the source, and the evidence quotes the footer', /Footer/.test(b?.credits[0]?.sub ?? '') && b.credits[0].evidence.some((e) => /Site web par Agence Fixture/.test(e)), JSON.stringify(b?.credits[0]));
+    check('platform credit is a note, never a builder: Platform credit: WordPress', JSON.stringify(b?.notes) === JSON.stringify(['Platform credit: WordPress']) && !b.credits.some((c) => /WordPress|Facebook|Instagram/.test(c.name)), JSON.stringify(b?.notes));
+    const q = b?.search ? new URL(b.search) : null;
+    check('web search link: "<domain>" (portfolio OR réalisations OR "site by" OR "site web par")', q?.hostname === 'www.google.com' && q.searchParams.get('q') === '"127.0.0.1" (portfolio OR réalisations OR "site by" OR "site web par")', q?.search);
+    const humans = humansRequests(from);
+    check('one humans.txt request, a fetch with no cookie', humans.length === 1 && humans[0].dest === 'empty' && humans[0].cookie === '', JSON.stringify(humans));
+    // The link opens a new tab (Ctrl-click keeps the popup open, like every link of the popup).
+    // Ctrl-click keeps the popup open. The tab itself would go to a host the suite
+    // blocks, so the call that opens it is what is checked.
+    await p.evaluate(() => {
+      window.__tabs = [];
+      for (const api of [globalThis.chrome, globalThis.browser]) if (api?.tabs) api.tabs.create = async (o) => void window.__tabs.push(o);
+    });
+    await p.locator('#panel-tech .bb-row .tr-name a').click({ modifiers: ['Control'] });
+    await sleep(300);
+    const created = await p.evaluate(() => window.__tabs);
+    check('clicking the builder opens its site in a new tab', created.length === 1 && created[0].url === 'https://agence-fixture.example/' && created[0].active === false, JSON.stringify(created));
+    await shot(p, 'light-20-built-by-footer');
+    await tallShot(p, 'light-20-built-by-footer-full');
+    // Overview: the Built by row under Built with, and a click opens Tech.
+    await tab(p, 'overview');
+    await sleep(500);
+    const ov = await builtOverview(p);
+    check('Overview: a Built by row, Agence Fixture', /^Built by\s*Agence Fixture/.test(ov ?? ''), String(ov));
+    const order = await p.evaluate(() => [...document.querySelectorAll('#panel-overview .row')].map((r) => r.querySelector('.row-label')?.textContent ?? '').filter((t) => /^Built/.test(t)));
+    check('…under Built with', JSON.stringify(order) === JSON.stringify(['Built with', 'Built by']), JSON.stringify(order));
+    await p.locator('#panel-overview .bb-overview').click();
+    await sleep(500);
+    check('clicking Built by opens the Tech tab', (await p.locator('.tabs [data-tab="tech"]').getAttribute('aria-selected')) === 'true');
+    const dn = await techPopup(tabId, { dark: true });
+    await shot(dn, 'dark-20-built-by-footer');
+    await dn.close();
+    await p.close();
+    await pg.close();
+  }
+
+  {
+    // Ten agency-looking links in a client marquee, social links: no credit.
+    seen.humans = null;
+    const { page: pg, tabId } = await techPage('/builder-strip');
+    const p = await techPopup(tabId);
+    const b = await readBuilt(p);
+    check('client marquee and social links: no credit, never a client as the builder', b?.credits.length === 0 && /No credit on this site/.test(b?.none ?? ''), JSON.stringify(b));
+    check('…the line lists what was checked', /footer/.test(b?.none ?? '') && /humans\.txt/.test(b?.none ?? ''), b?.none);
+    check('…and still offers the web search', Boolean(b?.search));
+    await shot(p, 'light-21-built-by-none');
+    const dk = await techPopup(tabId, { dark: true });
+    await shot(dk, 'dark-21-built-by-none');
+    await dk.close();
+    await tab(p, 'overview');
+    await sleep(400);
+    check('Overview: no Built by row without a credit', (await builtOverview(p)) === null);
+    await p.close();
+    await pg.close();
+  }
+
+  {
+    // humans.txt names the developer; the footer says nothing.
+    seen.humans = { body: '/* TEAM */\n  Developer: Studio Humans\n  Site: https://studio-humans.example\n\n/* SITE */\n  Developer: Not Counted\n', delay: 1500 };
+    const { page: pg, tabId } = await techPage('/builder-humans');
+    const p = await openPopup(tabId);
+    await p.waitForSelector('.verdict.good, .verdict.bad', { timeout: 15000 });
+    await tab(p, 'tech');
+    await sleep(500);
+    const early = await readBuilt(p);
+    check('while humans.txt is read: a spinner line, and no "No credit" yet', early?.reading === true && early.none === null, JSON.stringify({ reading: early?.reading, none: early?.none }));
+    await p.waitForFunction(() => !document.querySelector('#panel-tech .bb-reading'), null, { timeout: 20000 });
+    await sleep(500);
+    const b = await readBuilt(p);
+    check('humans.txt: Studio Humans, Stated, Developer, from humans.txt', b?.credits.length === 1 && b.credits[0].name === 'Studio Humans' && b.credits[0].chip === 'Stated' && /humans\.txt/.test(b.credits[0].sub) && b.credits[0].href === 'https://studio-humans.example/', JSON.stringify(b?.credits));
+    await tab(p, 'overview');
+    await sleep(400);
+    check('Overview: Built by Studio Humans', /^Built by\s*Studio Humans/.test((await builtOverview(p)) ?? ''));
+    await p.close();
+
+    // A 404 page answered 200 as text/html is not a humans.txt.
+    seen.humans = { body: '<!doctype html><html><body><h1>Not found</h1><pre>/* TEAM */\nDeveloper: Fake Agency</pre></body></html>', type: 'text/html; charset=utf-8' };
+    const q = await techPopup(tabId);
+    const f = await readBuilt(q);
+    check('humans.txt that is an HTML 404 answered 200: no credit', f?.credits.length === 0 && /No credit/.test(f?.none ?? ''), JSON.stringify(f));
+    await q.close();
+    seen.humans = null;
+    await pg.close();
+  }
+
+  check('Built by on the footer, logo strip and humans.txt pages: no request to any host but the fixture site', external.length === builtExternalFrom, JSON.stringify(external.slice(builtExternalFrom).map((e) => e.url)));
+
+  {
+    // WordPress: a child theme's Author is a Likely credit, the parent's vendor a note.
+    seen.humans = null;
+    const { page: wp, tabId } = await techPage('/wp/');
+    const p = await techPopup(tabId);
+    await p.waitForFunction(() => !document.querySelector('#panel-tech .te-checking') && !document.querySelector('#panel-tech .bb-reading'), null, { timeout: 20000 });
+    await sleep(500);
+    const b = await readBuilt(p);
+    check('WordPress child theme Author: Studio Loupe, Likely, linked', b?.credits.length === 1 && b.credits[0].name === 'Studio Loupe' && b.credits[0].chip === 'Likely' && b.credits[0].href === 'https://studio-loupe.example/', JSON.stringify(b?.credits));
+    check('…the detail says it comes from the theme’s style.css', /style\.css/.test(b?.credits[0]?.sub ?? '') || b?.credits[0]?.evidence.some((e) => /style\.css/.test(e)), JSON.stringify(b?.credits[0]));
+    check('…its detail line is the source: Child theme style.css: Author', /^Child theme style\.css: Author: Studio Loupe \(https:\/\/studio-loupe\.example\/\)$/.test(b?.credits[0]?.sub ?? ''), b?.credits[0]?.sub);
+    await shot(p, 'light-22-built-by-theme');
+    await p.locator('#panel-tech .toolbar button', { hasText: 'Copy list' }).click();
+    await sleep(200);
+    const copied = await p.evaluate(() => navigator.clipboard.readText());
+    check('copy list starts with the Built by line', /^Built by: Studio Loupe \(.+\)\n/.test(copied) && copied.split('\n').includes('WordPress 6.9.4'), copied);
+    await tab(p, 'overview');
+    await sleep(400);
+    const ov = await builtOverview(p);
+    check('Overview: Built by Studio Loupe with a Likely chip', /Studio Loupe\s*Likely/.test(ov ?? ''), String(ov));
+    await p.close();
+    await wp.close();
+  }
+
+  {
+    // Pages with no builder at all keep the Overview as before, and a page that is not on the web makes no humans.txt request.
+    seen.humans = null;
+    const { page: pg, tabId } = await techPage('/tech-next');
+    const from = seen.all.length;
+    const p = await techPopup(tabId);
+    const b = await readBuilt(p);
+    check('Next.js fixture: Built by says no credit, Overview has no Built by row', b?.credits.length === 0 && (await builtOverview(p)) === null, JSON.stringify(b?.credits));
+    check('…one humans.txt request, no more', humansRequests(from).length === 1, String(humansRequests(from).length));
+    await p.close();
+    await pg.close();
+  }
+
   // ------------------------------------------------------------------ tools / UA
   // Loupe's own requests for a page: the header fetch and robots.txt (fetches,
   // not page loads), made while a popup loads.
